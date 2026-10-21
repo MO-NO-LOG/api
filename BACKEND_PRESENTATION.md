@@ -23,10 +23,12 @@
 ## 1. 프로젝트 개요
 
 ### MONO-LOG이란?
+
 - 영화에 대한 리뷰와 토론을 위한 커뮤니티 플랫폼
 - 사용자가 영화를 검색하고, 리뷰를 작성하고, 다른 사용자와 소통
 
 ### 백엔드 목표
+
 - **보안 우선**: JWT, CSRF, Rate Limit 등 다층 보안 적용
 - **확장성**: Valkey 기반 분산 캐싱/세션 관리
 - **유연성**: S3 호환 스토리지, 선택적 이메일 인증
@@ -36,19 +38,19 @@
 
 ## 2. 기술 스택
 
-| 계층 | 기술 | 비고 |
-|------|------|------|
-| **런타임** | Python 3.14 | 최신 Python 버전 |
-| **웹 프레임워크** | FastAPI | 비동기 지원, 자동 문서화 |
-| **ORM** | SQLAlchemy 2.0 | 타입 안전, 최신 ORM 패턴 |
-| **데이터베이스** | PostgreSQL | 관계형 DB, JSON 지원 |
-| **캐시/세션** | Valkey (Redis 호환) | 분산 세션, Rate Limit |
-| **인증** | JWT (python-jose) | Access + Refresh 토큰 |
-| **객체 스토리지** | S3 호환 | AWS S3, MinIO, Cloudflare R2 |
-| **ASGI 서버** | Uvicorn (개발) / Hypercorn (운영) | 프로덕션 환경 분리 |
-| **CLI** | Typer | 관리 작업 자동화 |
-| **패키지 관리** | uv | 빠른 의존성 관리 |
-| **포매팅/타입** | Ruff / Ty | 코드 품질 유지 |
+| 계층              | 기술                              | 비고                         |
+| ----------------- | --------------------------------- | ---------------------------- |
+| **런타임**        | Python 3.14                       | 최신 Python 버전             |
+| **웹 프레임워크** | FastAPI                           | 비동기 지원, 자동 문서화     |
+| **ORM**           | SQLAlchemy 2.0                    | 타입 안전, 최신 ORM 패턴     |
+| **데이터베이스**  | PostgreSQL                        | 관계형 DB, JSON 지원         |
+| **캐시/세션**     | Valkey (Redis 호환)               | 분산 세션, Rate Limit        |
+| **인증**          | JWT (python-jose)                 | Access + Refresh 토큰        |
+| **객체 스토리지** | S3 호환                           | AWS S3, MinIO, Cloudflare R2 |
+| **ASGI 서버**     | Uvicorn (개발) / Hypercorn (운영) | 프로덕션 환경 분리           |
+| **CLI**           | Typer                             | 관리 작업 자동화             |
+| **패키지 관리**   | uv                                | 빠른 의존성 관리             |
+| **포매팅/타입**   | Ruff / Ty                         | 코드 품질 유지               |
 
 ---
 
@@ -79,6 +81,7 @@
 ```
 
 ### 미들웨어 스택 (요청 처리 순서)
+
 1. **SecurityHeadersMiddleware** - 보안 헤더 추가
 2. **RateLimitMiddleware** - IP+경로 기반 레이트 리밋
 3. **CsrfMiddleware** - CSRF 토큰 검증 (Double Submit Cookie)
@@ -89,32 +92,36 @@
 ## 4. 핵심 기능
 
 ### 4.1 인증 (Auth)
-| 기능 | 설명 |
-|------|------|
-| 회원가입 | 이메일/닉네임 중복 검사, 선택적 이메일 인증 |
-| 로그인 | Access Token (30분/7일) + Refresh Token (7일) |
-| 토큰 갱신 | Refresh Token Rotation (재발급 시 기존 토큰 무효화) |
-| 로그아웃 | Refresh Token Valkey 블랙리스트 등록 |
-| 이메일 인증 | SMTP 기반 6자리 코드 발송 (설정으로 ON/OFF) |
+
+| 기능        | 설명                                                |
+| ----------- | --------------------------------------------------- |
+| 회원가입    | 이메일/닉네임 중복 검사, 선택적 이메일 인증         |
+| 로그인      | Access Token (30분/7일) + Refresh Token (7일)       |
+| 토큰 갱신   | Refresh Token Rotation (재발급 시 기존 토큰 무효화) |
+| 로그아웃    | Refresh Token Valkey 블랙리스트 등록                |
+| 이메일 인증 | SMTP 기반 6자리 코드 발송 (설정으로 ON/OFF)         |
 
 ### 4.2 영화 (Movies)
-| 기능 | 설명 |
-|------|------|
-| 검색 | 제목/감독/장르 검색 + 페이지네이션 |
-| 상세 조회 | 영화 정보 + 장르 + 설명 |
-| 트렌드 | 평점 순 TOP 10 |
-| 추천 | 평점 3.0 이상 랜덤 추천 (부족 시 전체 랜덤) |
+
+| 기능      | 설명                                        |
+| --------- | ------------------------------------------- |
+| 검색      | 제목/감독/장르 검색 + 페이지네이션          |
+| 상세 조회 | 영화 정보 + 장르 + 설명                     |
+| 트렌드    | 평점 순 TOP 10                              |
+| 추천      | 평점 3.0 이상 랜덤 추천 (부족 시 전체 랜덤) |
 
 ### 4.3 리뷰 & 댓글 (Reviews)
-| 기능 | 설명 |
-|------|------|
-| 리뷰 CRUD | 작성/조회/삭제 (본인 또는 관리자) |
-| 좋아요/싫어요 | 한 리뷰당 한 번만 (L/D 토글) |
-| 댓글 | 리뷰당 댓글 작성 |
-| 대댓글 | 1단계 깊이 제한 (댓글 → 답글) |
-| 삭제 | 소유자 또는 관리자만 가능 |
+
+| 기능          | 설명                              |
+| ------------- | --------------------------------- |
+| 리뷰 CRUD     | 작성/조회/삭제 (본인 또는 관리자) |
+| 좋아요/싫어요 | 한 리뷰당 한 번만 (L/D 토글)      |
+| 댓글          | 리뷰당 댓글 작성                  |
+| 대댓글        | 1단계 깊이 제한 (댓글 → 답글)     |
+| 삭제          | 소유자 또는 관리자만 가능         |
 
 ### 4.4 기타 기능
+
 - **즐겨찾기**: 영화 즐겨찾기 토글, 목록 조회, 상태 확인
 - **랭킹**: 평점 + 리뷰 수 기준 영화 랭킹
 - **프로필**: 사용자 정보 조회, S3 이미지 업로드/삭제
@@ -185,6 +192,7 @@ if hmac.compare_digest(cookie_raw, header_raw):
 ```
 
 **CSRF 예외 경로** (인증 전 토큰이 없을 수 있는 경로):
+
 - `/api/auth/login`
 - `/api/auth/register`
 - `/api/auth/verify-email/*`
@@ -201,6 +209,7 @@ return count <= max_requests
 ```
 
 **로그인 시도 제한**:
+
 - 식별자: `login_attempts:{email}`
 - 임계값: 5회 실패 → 15분 잠금
 - 실패 시: `register_failure()` 호출
@@ -208,13 +217,14 @@ return count <= max_requests
 
 ### 5.4 토큰 생명주기
 
-| 토큰 타입 | 만료 시간 | 저장 위치 | 특징 |
-|-----------|-----------|-----------|------|
-| **Access Token** | 30분 (기본) / 7일 (remember_me) | 클라이언트 메모리 또는 쿠키 | 매 요청마다 사용 |
-| **Refresh Token** | 7일 | Valkey (key: `refresh_token:{email}`) | 토큰 갱신용, Rotation 적용 |
-| **Blacklisted Token** | 원본 토큰 만료까지 | Valkey (key: `blacklist:{token}`) | 로그아웃 시 등록 |
+| 토큰 타입             | 만료 시간                       | 저장 위치                             | 특징                       |
+| --------------------- | ------------------------------- | ------------------------------------- | -------------------------- |
+| **Access Token**      | 30분 (기본) / 7일 (remember_me) | 클라이언트 메모리 또는 쿠키           | 매 요청마다 사용           |
+| **Refresh Token**     | 7일                             | Valkey (key: `refresh_token:{email}`) | 토큰 갱신용, Rotation 적용 |
+| **Blacklisted Token** | 원본 토큰 만료까지              | Valkey (key: `blacklist:{token}`)     | 로그아웃 시 등록           |
 
 **Refresh Token Rotation**:
+
 ```python
 # /auth/refresh 엔드포인트
 1. 기존 refresh_token 검증 (Valkey 저장값과 일치 여부)
@@ -286,6 +296,7 @@ if email_verification_enabled:
 ```
 
 **Valkey 키 구조**:
+
 - `email_verification:{email}` → "123456" (TTL: 10분)
 - `email_verified:{email}` → "verified" (TTL: 10분)
 
@@ -353,16 +364,17 @@ if email_verification_enabled:
 
 ### 7.2 주요 설계 결정
 
-| 결정 | 이유 |
-|------|------|
-| **Soft Delete 미사용** | `CASCADE` 삭제로 데이터 일관성 유지, 실제 삭제로 용량 관리 |
-| **Comment 계층 구조** | `parent_cid` Self-Reference, 깊이 1로 제한 (복잡도 방지) |
-| **Like/Dislike 분리** | `review_like`, `comment_like` 테이블 (확장성 고려) |
-| **평점 `Numeric(2,1)`** | 0.0 ~ 9.9 범위, 소수점 1자리 정밀도 |
-| **UUIDv7 for 이미지** | 시간 순서 보장 + 충돌 방지 (UUIDv4 대비) |
-| **UniqueConstraint (uid, mid)** | 한 사용자가 같은 영화를 중복 즐겨찾기 방지 |
+| 결정                            | 이유                                                       |
+| ------------------------------- | ---------------------------------------------------------- |
+| **Soft Delete 미사용**          | `CASCADE` 삭제로 데이터 일관성 유지, 실제 삭제로 용량 관리 |
+| **Comment 계층 구조**           | `parent_cid` Self-Reference, 깊이 1로 제한 (복잡도 방지)   |
+| **Like/Dislike 분리**           | `review_like`, `comment_like` 테이블 (확장성 고려)         |
+| **평점 `Numeric(2,1)`**         | 0.0 ~ 9.9 범위, 소수점 1자리 정밀도                        |
+| **UUIDv7 for 이미지**           | 시간 순서 보장 + 충돌 방지 (UUIDv4 대비)                   |
+| **UniqueConstraint (uid, mid)** | 한 사용자가 같은 영화를 중복 즐겨찾기 방지                 |
 
 ### 7.3 인덱스 전략
+
 - `uid`, `email`, `nickname` (User) - 조회 최적화
 - `mid` (Movie) - PK + 조회
 - `rid`, `cid` (Review, Comment) - PK + 조회
@@ -426,6 +438,7 @@ movies = (
 ```
 
 **S3 호환성**:
+
 - AWS S3: Virtual-hosted style (기본)
 - MinIO: Path-style (`S3_USE_PATH_STYLE=True`)
 - Cloudflare R2: Custom endpoint + public URL
@@ -465,20 +478,21 @@ def get_dashboard(..., admin: User = Depends(require_admin)):
 
 ### 9.1 엔드포인트 요약
 
-| Prefix | 라우터 | 주요 엔드포인트 | 인증 |
-|--------|--------|-----------------|------|
-| `/api/auth` | auth | `POST /register`, `POST /login`, `POST /refresh`, `GET /me`, `POST /verify-email/*` | 선택적 |
-| `/api/movies` | movies | `GET /search`, `GET /detail/{id}`, `GET /trend`, `GET /recommended` | ❌ |
-| `/api/reviews` | reviews | `GET /by-movie/{id}`, `POST /create`, `POST /like`, `POST /comment/create` | ✅ |
-| `/api/favorites` | favorites | `POST /toggle`, `GET /list`, `POST /status` | ✅ |
-| `/api/ranking` | ranking | `GET /movies` | ❌ |
-| `/api/user` | user | `GET /profile/{id}` | ❌ |
-| `/api/file` | file | `POST /profile-image`, `DELETE /profile-image` | ✅ |
-| `/api/admin` | admin | `GET /dashboard`, `GET /users`, `GET /movies`, `POST /movies/import` | ✅ + Admin |
+| Prefix           | 라우터    | 주요 엔드포인트                                                                     | 인증       |
+| ---------------- | --------- | ----------------------------------------------------------------------------------- | ---------- |
+| `/api/auth`      | auth      | `POST /register`, `POST /login`, `POST /refresh`, `GET /me`, `POST /verify-email/*` | 선택적     |
+| `/api/movies`    | movies    | `GET /search`, `GET /detail/{id}`, `GET /trend`, `GET /recommended`                 | ❌         |
+| `/api/reviews`   | reviews   | `GET /by-movie/{id}`, `POST /create`, `POST /like`, `POST /comment/create`          | ✅         |
+| `/api/favorites` | favorites | `POST /toggle`, `GET /list`, `POST /status`                                         | ✅         |
+| `/api/ranking`   | ranking   | `GET /movies`                                                                       | ❌         |
+| `/api/user`      | user      | `GET /profile/{id}`                                                                 | ❌         |
+| `/api/file`      | file      | `POST /profile-image`, `DELETE /profile-image`                                      | ✅         |
+| `/api/admin`     | admin     | `GET /dashboard`, `GET /users`, `GET /movies`, `POST /movies/import`                | ✅ + Admin |
 
 ### 9.2 응답 형식
 
 **성공 응답**:
+
 ```json
 {
   "message": "Review created successfully"
@@ -486,6 +500,7 @@ def get_dashboard(..., admin: User = Depends(require_admin)):
 ```
 
 **에러 응답**:
+
 ```json
 {
   "code": "CSRF_INVALID",
@@ -498,6 +513,7 @@ def get_dashboard(..., admin: User = Depends(require_admin)):
 ```
 
 **페이지네이션**:
+
 ```json
 {
   "movies": [...],
@@ -506,6 +522,7 @@ def get_dashboard(..., admin: User = Depends(require_admin)):
 ```
 
 ### 9.3 Swagger 문서
+
 - **URL**: `http://localhost:8000/docs` (Swagger UI)
 - **URL**: `http://localhost:8000/redoc` (ReDoc)
 - FastAPI 자동 생성, 타입 기반 문서화
@@ -516,14 +533,14 @@ def get_dashboard(..., admin: User = Depends(require_admin)):
 
 ### 10.1 환경 변수
 
-| 카테고리 | 필수 변수 | 설명 |
-|----------|-----------|------|
-| **Database** | `DB_USER`, `DB_PASS`, `DB_HOST`, `DB_NAME` | PostgreSQL 연결 |
-| **JWT** | `SECRET_KEY` | 최소 32바이트 랜덤 문자열 |
-| **Valkey** | `VALKEY_HOST`, `VALKEY_PORT` | Redis 호환 캐시 |
-| **TMDB** | `TMDB_API_KEY` | 영화 데이터 가져오기 |
-| **SMTP** | `SMTP_HOST`, `SMTP_FROM` | 이메일 인증 (선택) |
-| **S3** | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET_NAME` | 프로필 이미지 (선택) |
+| 카테고리     | 필수 변수                                                    | 설명                      |
+| ------------ | ------------------------------------------------------------ | ------------------------- |
+| **Database** | `DB_USER`, `DB_PASS`, `DB_HOST`, `DB_NAME`                   | PostgreSQL 연결           |
+| **JWT**      | `SECRET_KEY`                                                 | 최소 32바이트 랜덤 문자열 |
+| **Valkey**   | `VALKEY_HOST`, `VALKEY_PORT`                                 | Redis 호환 캐시           |
+| **TMDB**     | `TMDB_API_KEY`                                               | 영화 데이터 가져오기      |
+| **SMTP**     | `SMTP_HOST`, `SMTP_FROM`                                     | 이메일 인증 (선택)        |
+| **S3**       | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET_NAME` | 프로필 이미지 (선택)      |
 
 ### 10.2 Docker Compose
 
@@ -560,14 +577,14 @@ uv run mono-log user promote admin@example.com
 
 ### 10.4 운영 고려사항
 
-| 항목 | 권장 설정 |
-|------|-----------|
-| `COOKIE_SECURE` | `True` (HTTPS 필수) |
-| `REFRESH_TOKEN_COOKIE_SECURE` | `True` |
-| `SECRET_KEY` | `openssl rand -hex 32` |
-| Rate Limit | 트래픽에 맞게 조정 (기본 120/60s) |
-| Valkey TTL | 메모리 사용량 모니터링 |
-| S3 버킷 정책 | Public Read (이미지 다운로드용) |
+| 항목                          | 권장 설정                         |
+| ----------------------------- | --------------------------------- |
+| `COOKIE_SECURE`               | `True` (HTTPS 필수)               |
+| `REFRESH_TOKEN_COOKIE_SECURE` | `True`                            |
+| `SECRET_KEY`                  | `openssl rand -hex 32`            |
+| Rate Limit                    | 트래픽에 맞게 조정 (기본 120/60s) |
+| Valkey TTL                    | 메모리 사용량 모니터링            |
+| S3 버킷 정책                  | Public Read (이미지 다운로드용)   |
 
 ---
 
@@ -575,24 +592,24 @@ uv run mono-log user promote admin@example.com
 
 ### 11.1 현재 구현의 강점
 
-| 강점 | 설명 |
-|------|------|
-| **보안 다층화** | CSRF + Rate Limit + JWT + Blacklist |
-| **확장 가능한 스토리지** | S3 호환으로 벤더 독립성 확보 |
-| **유연한 인증** | 이메일 인증 ON/OFF 설정 가능 |
-| **관리 도구** | Typer CLI로 운영 작업 자동화 |
-| **타입 안전성** | SQLAlchemy 2.0 + Pydantic + Ty |
+| 강점                     | 설명                                |
+| ------------------------ | ----------------------------------- |
+| **보안 다층화**          | CSRF + Rate Limit + JWT + Blacklist |
+| **확장 가능한 스토리지** | S3 호환으로 벤더 독립성 확보        |
+| **유연한 인증**          | 이메일 인증 ON/OFF 설정 가능        |
+| **관리 도구**            | Typer CLI로 운영 작업 자동화        |
+| **타입 안전성**          | SQLAlchemy 2.0 + Pydantic + Ty      |
 
 ### 11.2 개선 여지
 
-| 영역 | 현재 | 개선 방향 |
-|------|------|-----------|
-| **비밀번호 재설정** | 미구현 | Forgot Password 플로우 |
-| **소셜 로그인** | 미구현 | OAuth2 (Google, Kakao) |
-| **알림** | 미구현 | 댓글/좋아요 알림 |
-| **검색 최적화** | ILIKE | Full-text Search (PostgreSQL) |
-| **이미지 리사이징** | 클라이언트 원본 | 서버 측 썸네일 생성 |
-| **테스트** | 미구현 | pytest + TestContainers |
+| 영역                | 현재            | 개선 방향                     |
+| ------------------- | --------------- | ----------------------------- |
+| **비밀번호 재설정** | 미구현          | Forgot Password 플로우        |
+| **소셜 로그인**     | 미구현          | OAuth2 (Google, Kakao)        |
+| **알림**            | 미구현          | 댓글/좋아요 알림              |
+| **검색 최적화**     | ILIKE           | Full-text Search (PostgreSQL) |
+| **이미지 리사이징** | 클라이언트 원본 | 서버 측 썸네일 생성           |
+| **테스트**          | 미구현          | pytest + TestContainers       |
 
 ---
 
@@ -642,4 +659,4 @@ app/
 
 ---
 
-*최종 수정: 2026-07-12*
+_최종 수정: 2026-07-12_

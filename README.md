@@ -4,19 +4,19 @@
 
 ## 기술 스택
 
-| 계층 | 기술 |
-|------|------|
-| 런타임 | Python 3.14 |
-| 웹 프레임워크 | FastAPI |
-| ORM | SQLAlchemy 2.0 |
-| 데이터베이스 | PostgreSQL |
-| 캐시 / 세션 | Valkey (redis-compatible) |
-| 인증 | JWT (python-jose) + HttpOnly 쿠키 |
+| 계층          | 기술                                   |
+| ------------- | -------------------------------------- |
+| 런타임        | Python 3.14                            |
+| 웹 프레임워크 | FastAPI                                |
+| ORM           | SQLAlchemy 2.0                         |
+| 데이터베이스  | PostgreSQL                             |
+| 캐시 / 세션   | Valkey (redis-compatible)              |
+| 인증          | JWT (python-jose) + HttpOnly 쿠키      |
 | 객체 스토리지 | S3 호환 (AWS S3, MinIO, Cloudflare R2) |
-| ASGI 서버 | Uvicorn (개발) / Hypercorn (운영) |
-| CLI | Typer |
-| 패키지 관리 | uv |
-| 포매팅/타입 | Ruff / Ty |
+| ASGI 서버     | Uvicorn (개발) / Hypercorn (운영)      |
+| CLI           | Typer                                  |
+| 패키지 관리   | uv                                     |
+| 포매팅/타입   | Ruff / Ty                              |
 
 ## 핵심 기능
 
@@ -69,10 +69,10 @@ VALKEY_DB=0
 
 선택 기능별 환경 변수:
 
-| 기능 | 필수 변수 |
-|------|-----------|
-| TMDB 영화 가져오기 | `TMDB_API_KEY` |
-| 이메일 인증 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` |
+| 기능               | 필수 변수                                                                       |
+| ------------------ | ------------------------------------------------------------------------------- |
+| TMDB 영화 가져오기 | `TMDB_API_KEY`                                                                  |
+| 이메일 인증        | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`                 |
 | 프로필 이미지 (S3) | `S3_ENDPOINT_URL`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET_NAME` |
 
 ### 3. 데이터베이스 초기화
@@ -93,11 +93,11 @@ uv run mono-log db seed
 uv run mono-log dev
 ```
 
-| 주소 | 설명 |
-|------|------|
-| http://localhost:8000 | API 엔드포인트 |
-| http://localhost:8000/docs | Swagger UI |
-| http://localhost:8000/redoc | ReDoc |
+| 주소                        | 설명           |
+| --------------------------- | -------------- |
+| http://localhost:8000       | API 엔드포인트 |
+| http://localhost:8000/docs  | Swagger UI     |
+| http://localhost:8000/redoc | ReDoc          |
 
 ### Docker Compose
 
@@ -147,16 +147,16 @@ uv run mono-log movie import-tmdb "https://www.themoviedb.org/movie/27205"
 
 모든 API는 `/api` prefix 아래에 위치합니다.
 
-| 그룹 | 라우터 | 주요 엔드포인트 |
-|------|--------|----------------|
-| Auth | `auth` | 회원가입, 로그인, 로그아웃, 토큰 갱신, 내 정보, 이메일 인증, CSRF 토큰 |
-| Movies | `movies` | 검색, 상세, 추천, 트렌드 |
-| Reviews | `reviews` | 리뷰 CRUD, 좋아요/싫어요, 댓글/대댓글 |
-| Favorites | `favorites` | 즐겨찾기 토글, 상태 확인, 목록 |
-| Ranking | `ranking` | 영화 랭킹 |
-| User | `user` | 프로필 조회, 프로필 이미지 조회 |
-| File | `file` | 프로필 이미지 업로드/삭제 |
-| Admin | `admin` | 대시보드, 사용자/영화/리뷰 관리, TMDB 가져오기 |
+| 그룹      | 라우터      | 주요 엔드포인트                                                        |
+| --------- | ----------- | ---------------------------------------------------------------------- |
+| Auth      | `auth`      | 회원가입, 로그인, 로그아웃, 토큰 갱신, 내 정보, 이메일 인증, CSRF 토큰 |
+| Movies    | `movies`    | 검색, 상세, 추천, 트렌드                                               |
+| Reviews   | `reviews`   | 리뷰 CRUD, 좋아요/싫어요, 댓글/대댓글                                  |
+| Favorites | `favorites` | 즐겨찾기 토글, 상태 확인, 목록                                         |
+| Ranking   | `ranking`   | 영화 랭킹                                                              |
+| User      | `user`      | 프로필 조회, 프로필 이미지 조회                                        |
+| File      | `file`      | 프로필 이미지 업로드/삭제                                              |
+| Admin     | `admin`     | 대시보드, 사용자/영화/리뷰 관리, TMDB 가져오기                         |
 
 ## 샘플 데이터
 
@@ -169,10 +169,10 @@ uv run mono-log movie import-tmdb "https://www.themoviedb.org/movie/27205"
 
 ### 테스트 계정
 
-| 역할 | 이메일 | 비밀번호 |
-|------|--------|----------|
-| 관리자 | admin@mono-log.com | admin1234 |
-| 일반 사용자 | kim@example.com | password123 |
+| 역할        | 이메일             | 비밀번호    |
+| ----------- | ------------------ | ----------- |
+| 관리자      | admin@mono-log.com | admin1234   |
+| 일반 사용자 | kim@example.com    | password123 |
 
 ## 프로젝트 구조
 
